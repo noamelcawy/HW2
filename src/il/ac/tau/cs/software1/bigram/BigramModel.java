@@ -3,6 +3,8 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
 import java.util.Locale;
+import java.io.BufferedWriter;
+import java.io.FileWriter;
 
 public class BigramModel {
     public static final int MAX_VOCABULARY_SIZE = 14500;
@@ -79,7 +81,8 @@ public class BigramModel {
      * @post: mVocabulary = prev(mVocabulary)
      * @post: mBigramCounts = prev(mBigramCounts)
      */
-    public String[] buildVocabularyIndex(String fileName) throws IOException { // Question 1
+    public String[] buildVocabularyIndex(String fileName) throws IOException {
+    
     String[] temp = new String[MAX_VOCABULARY_SIZE];
     int size = 0;
 
@@ -108,7 +111,8 @@ public class BigramModel {
      * @post: mVocabulary = prev(mVocabulary)
      * @post: mBigramCounts = prev(mBigramCounts)
      */
-    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException { // Question 2
+    public int[][] buildCountsArray(String fileName, String[] vocabulary) throws IOException {
+
     int[][] counts = new int[vocabulary.length][vocabulary.length];
 
     BufferedReader reader = new BufferedReader(new FileReader(fileName));
@@ -132,8 +136,25 @@ public class BigramModel {
      * @pre: the method initModel was called (the language model is initialized)
      * @pre: fileName is a legal file path
      */
-    public void saveModel(String fileName) throws IOException { // Question 3
-        // TODO: implement
+
+    public void saveModel(String fileName) throws IOException { 
+
+    BufferedWriter vocWriter = new BufferedWriter(new FileWriter(fileName + VOC_FILE_SUFFIX));
+    vocWriter.write(mVocabulary.length + " words\n");
+    for (int i = 0; i < mVocabulary.length; i++) {
+        vocWriter.write(i + "," + mVocabulary[i] + "\n");
+    }
+    vocWriter.close();
+
+    BufferedWriter countsWriter = new BufferedWriter(new FileWriter(fileName + COUNTS_FILE_SUFFIX));
+    for (int i = 0; i < mBigramCounts.length; i++) {
+        for (int j = 0; j < mBigramCounts[i].length; j++) {
+            if (mBigramCounts[i][j] != 0) {
+                countsWriter.write(i + "," + j + ":" + mBigramCounts[i][j] + "\n");
+            }
+        }
+    }
+    countsWriter.close();
     }
 
     /*
